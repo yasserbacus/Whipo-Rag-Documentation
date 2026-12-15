@@ -1,4 +1,4 @@
-"""Claude client shared by the agent and the image transcription skill."""
+"""Claude client used by the agent."""
 
 from typing import Any
 

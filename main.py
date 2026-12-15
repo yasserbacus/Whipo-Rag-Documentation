@@ -1,7 +1,6 @@
 """Index the WHIPO documents in Pinecone, or chat with the agentic RAG assistant."""
 
 import argparse
-import logging
 import uuid
 
 import anthropic
@@ -33,17 +32,14 @@ def chat() -> None:
 
 
 def main() -> None:
-    # llama-index-readers-file calls logging.basicConfig(level=INFO) on import,
-    # which would print every HTTP request; keep the console to warnings.
-    logging.getLogger().setLevel(logging.WARNING)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "command",
         choices=["ingest", "chat"],
-        help="ingest: index the documents in Pinecone; chat: ask questions about them",
+        help="ingest: index new and edited documents; chat: ask questions about them",
     )
     if parser.parse_args().command == "ingest":
-        ingest.run()
+        print(ingest.run())
     else:
         chat()
 
