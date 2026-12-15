@@ -8,12 +8,11 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 load_dotenv(PROJECT_ROOT / ".env")
 
 DOCUMENTS_DIR = PROJECT_ROOT / "Whipo Flow"
-IMAGE_MEDIA_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
+UPLOADS_DIR = DOCUMENTS_DIR / "Uploads"
 
 CLAUDE_MODEL = "claude-opus-5-5"
 MAX_OUTPUT_TOKENS = 16000
 AGENT_EFFORT = "medium"
-TRANSCRIPTION_EFFORT = "low"
 # LangGraph steps per question: up to five search rounds plus the answer
 AGENT_STEP_LIMIT = 12
 

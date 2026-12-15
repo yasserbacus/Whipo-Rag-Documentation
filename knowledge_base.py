@@ -43,7 +43,20 @@ def has_documents() -> bool:
     return config.PINECONE_NAMESPACE in stats.namespaces
 
 
-def rebuild(nodes: list[BaseNode]) -> None:
+def stored_ids() -> list[str]:
+    if not has_documents():
+        return []
+    index = _pinecone.index(config.PINECONE_INDEX)
+    return [
+        record.id
+        for page in index.list(namespace=config.PINECONE_NAMESPACE)
+        for record in page.vectors
+    ]
+
+
+def add(nodes: list[BaseNode]) -> None:
+    if not nodes:
+        return
     if not _pinecone.indexes.exists(config.PINECONE_INDEX):
         _pinecone.indexes.create(
             name=config.PINECONE_INDEX,
@@ -54,32 +67,23 @@ def rebuild(nodes: list[BaseNode]) -> None:
             # Hybrid queries score dense and sparse vectors by dot product.
             metric="dotproduct",
         )
-    stale_ids = _stored_ids()
     VectorStoreIndex(
         nodes,
         storage_context=StorageContext.from_defaults(vector_store=_vector_store()),
         embed_model=_dense_embedding,
         show_progress=True,
     )
-    # Old chunks are deleted only after the new ones are stored, so a failed
-    # ingest never leaves chat with an empty index.
+
+
+def delete(ids: list[str]) -> None:
+    if not ids:
+        return
     index = _pinecone.index(config.PINECONE_INDEX)
-    for start in range(0, len(stale_ids), config.DELETE_BATCH_SIZE):
+    for start in range(0, len(ids), config.DELETE_BATCH_SIZE):
         index.delete(
-            ids=stale_ids[start : start + config.DELETE_BATCH_SIZE],
+            ids=ids[start : start + config.DELETE_BATCH_SIZE],
             namespace=config.PINECONE_NAMESPACE,
         )
-
-
-def _stored_ids() -> list[str]:
-    if not has_documents():
-        return []
-    index = _pinecone.index(config.PINECONE_INDEX)
-    return [
-        record.id
-        for page in index.list(namespace=config.PINECONE_NAMESPACE)
-        for record in page.vectors
-    ]
 
 
 @cache

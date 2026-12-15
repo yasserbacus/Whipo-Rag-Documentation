@@ -1,0 +1,12 @@
+[server]
+# Only this computer can open the app: it has no login, and anyone who can reach
+# it can spend your API credits and add documents.
+address = "localhost"
+maxUploadSize = 50  # MB per file
+
+[browser]
+gatherUsageStats = false
+
+[client]
+# Errors show a generic message in the browser; details stay in the terminal.
+showErrorDetails = "none"

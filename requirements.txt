@@ -5,3 +5,4 @@ llama-index-readers-file==0.8.0
 llama-index-vector-stores-pinecone==0.10.0
 pinecone==9.1.0
 python-dotenv==1.2.4
+streamlit==1.68.0

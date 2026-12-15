@@ -1,8 +1,8 @@
-"""Prompt for grounded answers, and rendering of Claude's citations for the terminal."""
+"""Prompt for grounded answers, and turning Claude's citations into numbered sources."""
 
 SYSTEM_PROMPT = """\
 You answer questions about a private collection of product documents: \
-specifications, policies, UX and workflow guides, and transcribed design boards.
+specifications, policies, and UX and workflow guides.
 
 Search with the search_documents tool before answering, and ground every statement \
 in the passages it returns rather than in general knowledge. When a question spans \
@@ -16,7 +16,8 @@ Keep answers concise and use short lists where they help."""
 REFUSAL_REPLY = "I can't help with that request."
 
 
-def render_answer(content: list[dict]) -> str:
+def cited_text(content: list[dict]) -> tuple[str, list[str]]:
+    """Returns the answer with [n] after each cited passage, and its sources."""
     sources: dict[str, int] = {}
     parts = []
     for block in content:
@@ -29,9 +30,11 @@ def render_answer(content: list[dict]) -> str:
             for citation in block.get("citations") or []
         )
         parts.append(block["text"] + "".join(f"[{number}]" for number in cited_numbers))
-    answer = "".join(parts).strip()
+    return "".join(parts).strip(), [f"[{n}] {title}" for title, n in sources.items()]
+
+
+def render_answer(content: list[dict]) -> str:
+    answer, sources = cited_text(content)
     if sources:
-        answer += "\n\nSources:\n" + "\n".join(
-            f"  [{number}] {title}" for title, number in sources.items()
-        )
+        answer += "\n\nSources:\n" + "\n".join(f"  {source}" for source in sources)
     return answer

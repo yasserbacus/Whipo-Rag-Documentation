@@ -13,6 +13,9 @@ RUN useradd --create-home --uid 10001 app
 COPY . .
 USER app
 
+# Port of the browser front end (app.py).
+EXPOSE 8501
+
 # API keys come from `docker run --env-file`, never from the image.
 ENTRYPOINT ["python", "main.py"]
 CMD ["chat"]
